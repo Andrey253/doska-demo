@@ -1,0 +1,34 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Доска объявлений (концепт)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#eef3f1;color:#14231f}
+header{background:#0f5c4c;color:#fff;padding:14px 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}header b{font-size:22px;margin-right:auto}
+button,input,select,textarea{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid #b8cbc5;background:#fff;color:inherit}
+button{cursor:pointer}.go{background:#f2b51d;border-color:#f2b51d;font-weight:600}
+main{max-width:1100px;margin:auto;padding:20px}.bar{display:flex;gap:10px;flex-wrap:wrap}.bar input{flex:1;min-width:200px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:20px}
+article{background:#fff;border-radius:12px;overflow:hidden;border:2px solid transparent}article.vip{border-color:#f2b51d}
+article div{padding:12px}.pic{height:130px;padding:0;display:grid;place-items:center;font-size:56px;background:#d5e6e0}.pic img,.pic video{width:100%;height:130px;object-fit:cover}
+article strong{display:block;font-size:19px}small{color:#56706a}
+dialog{border:0;border-radius:14px;width:min(440px,92vw);padding:22px}dialog form{display:grid;gap:10px}dialog::backdrop{background:#0008}
+</style></head><body>
+<header><b>Городская доска</b><span id="who">Вы гость</span><button id="reg">Регистрация</button><button class="go" id="add">Подать объявление</button></header>
+<main><div class="bar"><input id="q" placeholder="Что ищете?" aria-label="Поиск"><select id="cat" aria-label="Категория"><option value="">Все категории</option><option>Транспорт</option><option>Услуги</option><option>Для дома</option><option>Недвижимость</option></select></div>
+<div id="grid"></div></main>
+<dialog id="dr"><form method="dialog"><h2>Регистрация</h2><input required placeholder="Имя"><input required type="email" placeholder="Почта"><select id="role"><option>Клиент</option><option>Рекламодатель</option></select><button class="go">Зарегистрироваться</button><button formnovalidate value="x">Закрыть</button></form></dialog>
+<dialog id="da"><form method="dialog"><h2>Новое объявление</h2><input id="t" required placeholder="Заголовок"><input id="p" required type="number" min="0" placeholder="Цена, ₽"><select id="c"><option>Транспорт</option><option>Услуги</option><option>Для дома</option><option value="Недвижимость">Недвижимость (платная, +200 ₽)</option></select><label>Фото или видео <input id="f" type="file" accept="image/*,video/*"></label><label><input id="v" type="checkbox"> VIP-размещение, +300 ₽</label><span id="cost"></span><button class="go">Опубликовать</button><button formnovalidate value="x">Закрыть</button></form></dialog>
+<script>
+const $=i=>document.getElementById(i);let role='';
+const ads=[{t:'Велосипед горный',p:14500,c:'Транспорт',i:'🚲',v:1},{t:'Ремонт квартир под ключ',p:3000,c:'Услуги',i:'🛠️',v:1},{t:'Диван раскладной',p:9000,c:'Для дома',i:'🛋️'},{t:'Студия рядом с парком',p:28000,c:'Недвижимость',i:'🏠'},{t:'Уроки английского',p:900,c:'Услуги',i:'📚'},{t:'Кофемашина',p:6500,c:'Для дома',i:'☕'}];
+function draw(){const q=$('q').value.toLowerCase(),c=$('cat').value;
+$('grid').replaceChildren(...ads.filter(a=>a.t.toLowerCase().includes(q)&&(!c||a.c===c)).sort((a,b)=>(b.v||0)-(a.v||0)).map(a=>{
+const e=document.createElement('article');if(a.v)e.className='vip';
+const pic=document.createElement('div');pic.className='pic';if(a.url){const m=document.createElement(a.video?'video':'img');m.src=a.url;if(a.video)m.controls=true;else m.alt=a.t;pic.append(m)}else pic.textContent=a.i;
+const d=document.createElement('div'),s=document.createElement('strong'),n=document.createElement('span'),m=document.createElement('small');s.textContent=a.p.toLocaleString('ru')+' ₽';n.textContent=a.t;m.textContent=a.c+(a.v?' · VIP':'');m.style.display='block';d.append(s,n,m);e.append(pic,d);return e}))}
+const cost=()=>$('cost').textContent='К оплате: '+(100+($('c').value==='Недвижимость'?200:0)+($('v').checked?300:0))+' ₽ (демо, деньги не списываются)';
+$('q').oninput=$('cat').onchange=draw;$('c').onchange=$('v').onchange=cost;
+$('reg').onclick=()=>{$('dr').returnValue='';$('dr').showModal()};
+$('dr').onclose=()=>{if($('dr').returnValue!=='x'&&$('dr').querySelector('input').value){role=$('role').value;$('who').textContent='Вы: '+role.toLowerCase()}};
+$('add').onclick=()=>{if(role!=='Рекламодатель'){alert('Подавать объявления может рекламодатель. Зарегистрируйтесь в этой роли.');return}cost();$('da').returnValue='';$('da').showModal()};
+$('da').onclose=()=>{if($('da').returnValue==='x'||!$('t').value||!$('p').value)return;const f=$('f').files[0];ads.unshift({t:$('t').value,p:+$('p').value,c:$('c').value,i:'📦',v:$('v').checked?1:0,url:f&&URL.createObjectURL(f),video:f&&f.type.startsWith('video')});$('da').querySelector('form').reset();draw()};
+draw();
+</script></body></html>
